@@ -6,21 +6,18 @@ import (
 	"time"
 )
 
-func prestashopBaseURLs(ctx context.Context, cfg *StoreConfig) ([]string, error) {
-	db, err := ConnectDB(ctx, *cfg.DB)
+func prestashopBaseURLs(ctx context.Context, parse func() (*StoreConfig, error)) ([]string, error) {
+	db, prefix, release, err := openStoreDB(ctx, parse)
 	if err != nil {
 		return nil, err
 	}
-
-	prefix, err := cfg.DB.SafePrefix()
-	if err != nil {
-		return nil, err
-	}
+	defer release()
 
 	rows, err := db.Query(`SELECT DISTINCT domain_ssl FROM ` + prefix + `shop_url`)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close() //nolint:errcheck
 
 	urls := []string{}
 	for rows.Next() {
@@ -37,19 +34,18 @@ func prestashopBaseURLs(ctx context.Context, cfg *StoreConfig) ([]string, error)
 	return nil, errors.New("base url(s) not found in database")
 }
 
-func prestashopVersion(cfg *StoreConfig) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+func prestashopVersion(ctx context.Context, parse func() (*StoreConfig, error)) (string, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	db, err := ConnectDB(ctx, *cfg.DB)
+	db, prefix, release, err := openStoreDB(ctx, parse)
 	if err != nil {
 		return "", err
 	}
-
-	prefix, err := cfg.DB.SafePrefix()
-	if err != nil {
-		return "", err
-	}
+	defer release()
 
 	var version string
 	err = db.QueryRow(`SELECT value FROM ` + prefix + `configuration WHERE name = 'PS_VERSION_DB'`).Scan(&version)

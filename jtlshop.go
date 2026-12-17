@@ -72,7 +72,7 @@ func (j *JTLShop) BaseURLs(_ context.Context, docroot string) ([]string, error) 
 	return []string{m[1]}, nil
 }
 
-func (j *JTLShop) Version(docroot string) (string, error) {
+func (j *JTLShop) Version(_ context.Context, docroot string) (string, error) {
 	data, err := os.ReadFile(filepath.Join(docroot, "includes", "defines_inc.php"))
 	if err != nil {
 		return "", err

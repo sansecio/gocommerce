@@ -23,7 +23,7 @@ func TestOpenCartURL(t *testing.T) {
 
 func TestOpenCartVersion(t *testing.T) {
 	oc4 := platformByName(t, "OpenCart 4")
-	ver, err := oc4.Version(fixtureBase + "opencart4")
+	ver, err := oc4.Version(context.Background(), fixtureBase+"opencart4")
 	assert.NoError(t, err)
 	assert.Equal(t, "4.0.2.3", ver)
 }

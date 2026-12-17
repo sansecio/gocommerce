@@ -73,7 +73,7 @@ func (oc4 *OpenCart4) BaseURLs(_ context.Context, docroot string) ([]string, err
 	return []string{string(match[1])}, nil
 }
 
-func (oc4 *OpenCart4) Version(docroot string) (string, error) {
+func (oc4 *OpenCart4) Version(_ context.Context, docroot string) (string, error) {
 	cfgPath := filepath.Join(docroot, "admin", "index.php")
 	cfg, err := os.ReadFile(cfgPath)
 	if err != nil {

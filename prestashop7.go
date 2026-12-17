@@ -38,17 +38,15 @@ func (p *Prestashop7) ParseConfig(cfgPath string) (*StoreConfig, error) {
 }
 
 func (p *Prestashop7) BaseURLs(ctx context.Context, docroot string) ([]string, error) {
-	cfg, err := p.ParseConfig(filepath.Join(docroot, p.ConfigPath()))
-	if err != nil {
-		return nil, err
-	}
-	return prestashopBaseURLs(ctx, cfg)
+	return prestashopBaseURLs(ctx, p.storeConfig(docroot))
 }
 
-func (p *Prestashop7) Version(docroot string) (string, error) {
-	cfg, err := p.ParseConfig(filepath.Join(docroot, p.ConfigPath()))
-	if err != nil {
-		return "", err
+func (p *Prestashop7) Version(ctx context.Context, docroot string) (string, error) {
+	return prestashopVersion(ctx, p.storeConfig(docroot))
+}
+
+func (p *Prestashop7) storeConfig(docroot string) func() (*StoreConfig, error) {
+	return func() (*StoreConfig, error) {
+		return p.ParseConfig(filepath.Join(docroot, p.ConfigPath()))
 	}
-	return prestashopVersion(cfg)
 }

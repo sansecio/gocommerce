@@ -38,7 +38,7 @@ type (
 	PlatformInterface interface {
 		Name() string
 		ParseConfig(cfgPath string) (*StoreConfig, error)
-		Version(docroot string) (string, error)
+		Version(ctx context.Context, docroot string) (string, error)
 		BaseURLs(ctx context.Context, docroot string) ([]string, error)
 		ConfigPath() string
 		UniquePath() string
@@ -140,7 +140,7 @@ func (b *basePlatform) BaseURLs(_ context.Context, _ string) ([]string, error) {
 	return nil, errors.New("not implemented")
 }
 
-func (b *basePlatform) Version(_ string) (string, error) {
+func (b *basePlatform) Version(_ context.Context, _ string) (string, error) {
 	return "", errors.New("not implemented")
 }
 

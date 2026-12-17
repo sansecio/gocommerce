@@ -1,6 +1,7 @@
 package gocommerce
 
 import (
+	"context"
 	"path/filepath"
 	"testing"
 
@@ -9,7 +10,7 @@ import (
 
 func TestWooCommerceVersion(t *testing.T) {
 	wc := WooCommerce{}
-	ver, err := wc.Version(filepath.Join(fixtureBase, "wordpress"))
+	ver, err := wc.Version(context.Background(), filepath.Join(fixtureBase, "wordpress"))
 	assert.NoError(t, err)
 	assert.Equal(t, "6.7.1", ver)
 }
