@@ -55,20 +55,13 @@ func (w *WooCommerce) ParseConfig(cfgPath string) (*StoreConfig, error) {
 }
 
 func (w *WooCommerce) BaseURLs(ctx context.Context, docroot string) ([]string, error) {
-	cfg, err := w.ParseConfig(filepath.Join(docroot, w.ConfigPath()))
+	db, prefix, release, err := openStoreDB(ctx, func() (*StoreConfig, error) {
+		return w.ParseConfig(filepath.Join(docroot, w.ConfigPath()))
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	db, err := ConnectDB(ctx, *cfg.DB)
-	if err != nil {
-		return nil, err
-	}
-
-	prefix, err := cfg.DB.SafePrefix()
-	if err != nil {
-		return nil, err
-	}
+	defer release()
 
 	var url string
 	if err = db.QueryRow(`select option_value from ` + prefix + `options where option_name = 'home'`).Scan(&url); err != nil {
@@ -77,7 +70,7 @@ func (w *WooCommerce) BaseURLs(ctx context.Context, docroot string) ([]string, e
 	return []string{url}, nil
 }
 
-func (w *WooCommerce) Version(docroot string) (string, error) {
+func (w *WooCommerce) Version(_ context.Context, docroot string) (string, error) {
 	re := regexp.MustCompile(`\$wp_version\s*=\s*'([^']+)';`)
 	data, err := os.ReadFile(filepath.Join(docroot, "wp-includes", "version.php"))
 	if err != nil {

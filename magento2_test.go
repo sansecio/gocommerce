@@ -46,13 +46,13 @@ func TestEmptyConfig(t *testing.T) {
 }
 
 func TestGetMagentoVersionFromLockFile(t *testing.T) {
-	version, err := m2store.Version(fixtureBase + "magento2")
+	version, err := m2store.Version(context.Background(), fixtureBase+"magento2")
 	assert.Nil(t, err)
 	assert.Equal(t, "2.4.2-p2", version)
 }
 
 func TestGetMagentoVersionWithoutLockFile(t *testing.T) {
-	version, err := m2store.Version(fixtureBase + "magento2_no_lockfile")
+	version, err := m2store.Version(context.Background(), fixtureBase+"magento2_no_lockfile")
 	assert.Nil(t, err)
 	assert.Equal(t, "2.4.2-p2", version)
 }

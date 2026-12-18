@@ -166,16 +166,18 @@ func kernelEnv(fileData string) string {
 
 // symfonyColumnURLs runs a single-column query and collects the non-empty
 // results, the shared mechanics behind every Symfony platform's BaseURLs.
-func symfonyColumnURLs(ctx context.Context, cfg *StoreConfig, query string) ([]string, error) {
-	db, err := ConnectDB(ctx, *cfg.DB)
+func symfonyColumnURLs(ctx context.Context, parse func() (*StoreConfig, error), query string) ([]string, error) {
+	db, _, release, err := openStoreDB(ctx, parse)
 	if err != nil {
 		return nil, err
 	}
+	defer release()
 
 	rows, err := db.Query(query)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close() //nolint:errcheck
 
 	urls := []string{}
 	for rows.Next() {

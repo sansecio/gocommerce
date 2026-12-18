@@ -1,6 +1,7 @@
 package gocommerce
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -33,7 +34,7 @@ func TestSyliusConfigEnvOverride(t *testing.T) {
 
 func TestSyliusVersion(t *testing.T) {
 	syl := platformByName(t, "Sylius")
-	ver, err := syl.Version(fixtureBase + "sylius")
+	ver, err := syl.Version(context.Background(), fixtureBase+"sylius")
 	assert.NoError(t, err)
 	assert.Equal(t, "1.14.4", ver) // anchored regex skips sylius/sylius-rector
 }

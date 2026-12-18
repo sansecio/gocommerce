@@ -85,24 +85,17 @@ func (m1 *Magento1) ParseConfig(cfgPath string) (*StoreConfig, error) {
 func (m1 *Magento1) BaseURLs(ctx context.Context, docroot string) ([]string, error) {
 	cfgPath := filepath.Join(docroot, m1.ConfigPath())
 
-	cfg, err := m1.ParseConfig(cfgPath)
+	db, prefix, release, err := openStoreDB(ctx, func() (*StoreConfig, error) { return m1.ParseConfig(cfgPath) })
 	if err != nil {
 		return nil, err
 	}
+	defer release()
 
-	db, err := ConnectDB(ctx, *cfg.DB)
-	if err != nil {
-		return nil, err
-	}
-
-	prefix, err := cfg.DB.SafePrefix()
-	if err != nil {
-		return nil, err
-	}
 	rows, err := db.Query(`select distinct value from ` + prefix + `core_config_data where path like 'web/%secure/base_url'`)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close() //nolint:errcheck
 
 	urls := []string{}
 	for rows.Next() {
@@ -119,7 +112,7 @@ func (m1 *Magento1) BaseURLs(ctx context.Context, docroot string) ([]string, err
 	return nil, errors.New("base url(s) not found in database")
 }
 
-func (m1 *Magento1) Version(docroot string) (string, error) {
+func (m1 *Magento1) Version(_ context.Context, docroot string) (string, error) {
 	dat, err := os.ReadFile(filepath.Join(docroot, "app/Mage.php"))
 	if err != nil {
 		return "", err

@@ -16,15 +16,13 @@ func (s *Shopware6) ParseConfig(cfgPath string) (*StoreConfig, error) {
 	return symfonyParseConfig(cfgPath)
 }
 
-func (s *Shopware6) Version(docroot string) (string, error) {
+func (s *Shopware6) Version(_ context.Context, docroot string) (string, error) {
 	return getVersionFromComposer(docroot, sw6ComposerRgx)
 }
 
 func (s *Shopware6) BaseURLs(ctx context.Context, docroot string) ([]string, error) {
-	cfg, err := s.ParseConfig(filepath.Join(docroot, s.ConfigPath()))
-	if err != nil {
-		return nil, err
-	}
-	return symfonyColumnURLs(ctx, cfg,
+	return symfonyColumnURLs(ctx, func() (*StoreConfig, error) {
+		return s.ParseConfig(filepath.Join(docroot, s.ConfigPath()))
+	},
 		`SELECT url FROM sales_channel_domain WHERE url NOT LIKE '%headless%'`)
 }

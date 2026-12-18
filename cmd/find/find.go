@@ -22,7 +22,7 @@ func main() {
 
 	fmt.Println("Found", len(stores), "stores")
 	for _, store := range stores {
-		ver, err := store.Platform.Version(store.DocRoot)
+		ver, err := store.Platform.Version(context.Background(), store.DocRoot)
 		if err != nil {
 			ver = "unknown"
 		}

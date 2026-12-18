@@ -70,7 +70,7 @@ func (m2 *Magento2) BaseURLs(ctx context.Context, docroot string) ([]string, err
 	return slices.Compact(urls), nil
 }
 
-func (m2 *Magento2) Version(docroot string) (string, error) {
+func (m2 *Magento2) Version(_ context.Context, docroot string) (string, error) {
 	return getVersionFromComposer(docroot, m2ComposerRgx)
 }
 
@@ -104,24 +104,17 @@ func (m2 *Magento2) getBaseURLsFromConfig(cfgPath string) ([]string, error) {
 }
 
 func (m2 *Magento2) getBaseURLsFromDatabase(ctx context.Context, cfgPath string) ([]string, error) {
-	cfg, err := m2.ParseConfig(cfgPath)
+	db, prefix, release, err := openStoreDB(ctx, func() (*StoreConfig, error) { return m2.ParseConfig(cfgPath) })
 	if err != nil {
 		return nil, err
 	}
+	defer release()
 
-	db, err := ConnectDB(ctx, *cfg.DB)
-	if err != nil {
-		return nil, err
-	}
-
-	prefix, err := cfg.DB.SafePrefix()
-	if err != nil {
-		return nil, err
-	}
 	rows, err := db.Query(`select distinct value from ` + prefix + `core_config_data where path like 'web/%secure/base_url'`)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close() //nolint:errcheck
 
 	urls := []string{}
 	for rows.Next() {

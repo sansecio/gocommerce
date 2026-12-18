@@ -1,6 +1,7 @@
 package gocommerce
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -38,7 +39,7 @@ func TestM1BogusConfig(t *testing.T) {
 }
 
 func TestM1Version(t *testing.T) {
-	version, err := m1store.Version(fixtureBase + "magento1")
+	version, err := m1store.Version(context.Background(), fixtureBase+"magento1")
 	assert.Nil(t, err)
 	assert.Equal(t, "1.9.4.5", version)
 }

@@ -22,7 +22,7 @@ func TestJTLShopURL(t *testing.T) {
 
 func TestJTLShopVersion(t *testing.T) {
 	jtl := platformByName(t, "JTL-Shop")
-	ver, err := jtl.Version(fixtureBase + "jtlshop")
+	ver, err := jtl.Version(context.Background(), fixtureBase+"jtlshop")
 	assert.NoError(t, err)
 	assert.Equal(t, "5.5.2", ver)
 }
